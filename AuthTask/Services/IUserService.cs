@@ -5,10 +5,10 @@ namespace AuthTask.Services
     public interface IUserService
     {
         Task<IEnumerable<UserResponse>> GetAllUsersAsync();
-        Task<UserResponse?> GetUserById(int id);
-        Task<bool> DeleteUsersAsync(IReadOnlyCollection<int> ids);
-        Task<bool> BlockUsersAsync(IReadOnlyCollection<int> ids);
-        Task<bool> UnBlockUsersAsync(IReadOnlyCollection<int> ids);
-
+        Task<UserResponse?> GetUserByIdAsync(int id);
+        Task<OperationResult<int>> DeleteUsersAsync(IReadOnlyCollection<int> ids);
+        Task<OperationResult<int>> BlockUsersAsync(IReadOnlyCollection<int> ids);
+        Task<OperationResult<int>> UnblockUsersAsync(IReadOnlyCollection<int> ids);
+        Task<OperationResult<int>> DeleteUnverifiedAsync();
     }
 }

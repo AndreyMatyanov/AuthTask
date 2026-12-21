@@ -19,7 +19,7 @@
             => new() { Success = false, Error = error, Message = message };
 
         public new static OperationResult<T> Ok(T value, string message = "")
-            => new() { Success = true, Value = value, Message = message };)
+            => new() { Success = true, Value = value, Message = message };
     }
 
 }

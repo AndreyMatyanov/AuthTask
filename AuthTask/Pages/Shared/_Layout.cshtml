@@ -45,11 +45,25 @@
             </nav>
         </header> 
         }
-    <div class="container-fluid flex-grow-1 d-flex flex-column px-0">
-        <main role="main" class="flex-grow-1 d-flex flex-column">
-            @RenderBody()
-        </main>
-    </div>
+        <div class="container-fluid flex-grow-1 d-flex flex-column px-0">
+            <main role="main" class="flex-grow-1 d-flex flex-column">
+                @if (TempData["Success"] is string successMessage || TempData["Erro"] is string errorMessage)
+                {
+                    var isError = TempData["Error"] is string;
+                    var text = isError ? TempData["Error"] as string : TempData["Success"] as string;
+
+                    <div class="position-fixed top-0 start-0 end-0 pt-3 px-3 flash-wrap">
+                        <div class="container">
+                            <div class="alert @(isError ? "alert-danger":"alert-success") alert-dismissible shadow-sm mb-0 flash-alert" role="alert">
+                                @text
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        </div>
+                    </div>
+                }
+                @RenderBody()
+            </main>
+        </div>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>

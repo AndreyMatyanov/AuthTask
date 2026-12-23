@@ -10,7 +10,6 @@ namespace AuthTask.DTOs
         public string Email { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Enter a password")]
-        [StringLength(128, ErrorMessage = "Password is too long (max 128 characters)")]
         public string Password { get; set; } = string.Empty;
     }
 }

@@ -21,10 +21,10 @@ namespace AuthTask.Pages
         }
 
         public Task<IActionResult> OnPostBlockAsync(List<int> selectedIds) =>
-            RunAsync(() => userService.UnblockUsersAsync(selectedIds));
+            RunAsync(() => userService.BlockUsersAsync(selectedIds));
 
         public Task<IActionResult> OnPostUnblockAsync(List<int> selectedIds) =>
-            RunAsync(() => userService.BlockUsersAsync(selectedIds));
+            RunAsync(() => userService.UnblockUsersAsync(selectedIds));
 
         public Task<IActionResult> OnPostDeleteAsync(List<int> selectedIds) =>
             RunAsync(() => userService.DeleteUsersAsync(selectedIds));

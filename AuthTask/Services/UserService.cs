@@ -15,10 +15,8 @@ namespace AuthTask.Services
             this.context = context;
             this.logger = logger;
         }
-        public async Task<OperationResult<int>> BlockUsersAsync(IReadOnlyCollection<int> ids)
-        {
-            return await UpdateUserStatusAsync(ids, UserStatus.Blocked);
-        }
+        public async Task<OperationResult<int>> BlockUsersAsync(IReadOnlyCollection<int> ids) => 
+            await UpdateUserStatusAsync(ids, UserStatus.Blocked);
 
         public async Task<OperationResult<int>> DeleteUnverifiedAsync()
         {
@@ -93,10 +91,8 @@ namespace AuthTask.Services
                 .FirstOrDefaultAsync();
         }
 
-        public async Task<OperationResult<int>> UnblockUsersAsync(IReadOnlyCollection<int> ids)
-        {
-            return await UpdateUserStatusAsync(ids, UserStatus.Active, onlyFrom: UserStatus.Blocked);
-        }
+        public async Task<OperationResult<int>> UnblockUsersAsync(IReadOnlyCollection<int> ids) =>
+            await UpdateUserStatusAsync(ids, UserStatus.Active, onlyFrom: UserStatus.Blocked);
 
         private async Task<OperationResult<int>> UpdateUserStatusAsync(
             IReadOnlyCollection<int> ids, 
@@ -133,6 +129,5 @@ namespace AuthTask.Services
                 return OperationResult<int>.Fail(ErrorKind.Unexpected, "Operation failed, please try again later");
             }
         }
-        
     }
 }

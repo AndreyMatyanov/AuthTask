@@ -6,6 +6,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System.Buffers.Text;
 using System.Security.Cryptography;
+using System.Net;
+using AuthTask.Services.Email;
 
 namespace AuthTask.Services
 {
@@ -17,11 +19,19 @@ namespace AuthTask.Services
         private readonly AppDbContext context;
         private readonly ILogger<AuthService> logger;
         private readonly PasswordHasher<User> hasher = new();
+        private readonly IServiceScopeFactory scopeFactory;
+        private readonly LinkGenerator linkGenerator;
+        private readonly IHttpContextAccessor httpContextAccessor;
 
-        public AuthService(AppDbContext context, ILogger<AuthService> logger)
+        public AuthService(AppDbContext context, ILogger<AuthService> logger,
+            IServiceScopeFactory scopeFactory, LinkGenerator linkGenerator, 
+            IHttpContextAccessor httpContextAccessor)
         {
             this.context = context;
             this.logger = logger;
+            this.scopeFactory = scopeFactory;
+            this.linkGenerator = linkGenerator;
+            this.httpContextAccessor = httpContextAccessor;
         }
 
         public async Task<OperationResult> ConfirmEmailAsync(string token)
@@ -124,7 +134,31 @@ namespace AuthTask.Services
             }
             logger.LogInformation("User {Email} is registered successfully", request.Email);
 
-            // mail
+            var link = linkGenerator.GetUriByPage(
+                httpContextAccessor.HttpContext!, "/Account/Confirm", handler: null, values: new { token = user.ConfirmationToken }
+                );
+
+            var message = new EmailMessage(
+                user.Email,
+                user.Name,
+                "Confirm your e-mail",
+                $"<p>Hello, {user.Name}</p>" +
+                $"<p><a href=\"{link}\">Confirm your e-mail</a></p>"
+                );
+
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    using var scope = scopeFactory.CreateScope();
+                    var sender = scope.ServiceProvider.GetRequiredService<IEmailSender>();
+                    await sender.SendAsync(message, CancellationToken.None);
+                }
+                catch (Exception ex)
+                {
+                    logger.LogError(ex, "Failed to send e-mail to {To}", message.To);
+                }
+            });
             return OperationResult.Ok("Registration success. Check your e-mail.");
         }
 

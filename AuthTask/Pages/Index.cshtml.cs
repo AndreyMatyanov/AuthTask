@@ -20,14 +20,14 @@ namespace AuthTask.Pages
             Users = (await userService.GetAllUsersAsync()).ToList();
         }
 
-        public Task<IActionResult> OnPostBlockAsync(List<int> ids) =>
-            RunAsync(() => userService.UnblockUsersAsync(ids));
+        public Task<IActionResult> OnPostBlockAsync(List<int> selectedIds) =>
+            RunAsync(() => userService.UnblockUsersAsync(selectedIds));
 
-        public Task<IActionResult> OnPostUnblockAsync(List<int> ids) =>
-            RunAsync(() => userService.BlockUsersAsync(ids));
+        public Task<IActionResult> OnPostUnblockAsync(List<int> selectedIds) =>
+            RunAsync(() => userService.BlockUsersAsync(selectedIds));
 
-        public Task<IActionResult> OnPostDeleteAsync(List<int> ids) =>
-            RunAsync(() => userService.DeleteUsersAsync(ids));
+        public Task<IActionResult> OnPostDeleteAsync(List<int> selectedIds) =>
+            RunAsync(() => userService.DeleteUsersAsync(selectedIds));
 
         public Task<IActionResult> OnPostDeleteUnverifiedAsync() =>
             RunAsync(() => userService.DeleteUnverifiedAsync());

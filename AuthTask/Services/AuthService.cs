@@ -225,7 +225,7 @@ namespace AuthTask.Services
             var message = new EmailMessage(
                 user.Email,
                 user.Name,
-                "Confirm your e-mail",
+                "Reset password",
                 $"<p>Hello, {user.Name}</p>" +
                 $"<p><a href=\"{link}\">Reset your password</a></p>" +
                 "<p>The link is valid for 1 hour. If you did not ask for it, ignore this e-mail.</p>"

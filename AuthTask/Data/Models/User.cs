@@ -16,5 +16,9 @@ namespace AuthTask.Data.Models
         public DateTime RegisteredAt { get; set; } = DateTime.UtcNow;
         public DateTime? LastLoginAt { get; set; }
         public string? ConfirmationToken { get; set; }
+
+        [MaxLength(32)]
+        public string? ResetPasswordToken { get; set; }
+        public DateTime? ResetPasswordTokenCreatedAt { get; set; }
     }
 }

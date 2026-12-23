@@ -47,7 +47,7 @@
         }
         <div class="container-fluid flex-grow-1 d-flex flex-column px-0">
             <main role="main" class="flex-grow-1 d-flex flex-column">
-                @if (TempData["Success"] is string successMessage || TempData["Erro"] is string errorMessage)
+                @if (TempData["Success"] is string successMessage || TempData["Error"] is string errorMessage)
                 {
                     var isError = TempData["Error"] is string;
                     var text = isError ? TempData["Error"] as string : TempData["Success"] as string;

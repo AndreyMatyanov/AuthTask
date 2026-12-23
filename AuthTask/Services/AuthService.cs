@@ -13,6 +13,7 @@ namespace AuthTask.Services
 {
     public class AuthService : IAuthService
     {
+        private TimeSpan ResetTokenLifetime = TimeSpan.FromHours(1);
         private const int UniqueIndexViolation = 2601;
         private const int UniqueConstraintViolation = 2627;
 
@@ -32,6 +33,32 @@ namespace AuthTask.Services
             this.scopeFactory = scopeFactory;
             this.linkGenerator = linkGenerator;
             this.httpContextAccessor = httpContextAccessor;
+        }
+
+        public async Task<bool> IsResetTokenValidAsync(string? token)
+        {
+            if (string.IsNullOrWhiteSpace(token))
+            {
+                return false;
+            }
+
+            var user = await context.Users
+                .AsNoTracking()
+                .Where(u => u.ResetPasswordToken == token)
+                .FirstOrDefaultAsync();
+
+            if (user is null)
+            {
+                return false;
+            }
+
+            var createdAt = user.ResetPasswordTokenCreatedAt;
+            if (createdAt is null || createdAt + ResetTokenLifetime < DateTime.UtcNow)
+            {
+                return false;
+            }
+
+            return true;
         }
 
         public async Task<OperationResult> ConfirmEmailAsync(string token)
@@ -113,7 +140,7 @@ namespace AuthTask.Services
             {
                 Name = request.Name.Trim(),
                 Email = request.Email.Trim().ToLowerInvariant(),
-                ConfirmationToken = GenerateConfirmationToken()
+                ConfirmationToken = GenerateToken()
             };
             user.PasswordHash = hasher.HashPassword(user, request.Password);
 
@@ -162,7 +189,90 @@ namespace AuthTask.Services
             return OperationResult.Ok("Registration success. Check your e-mail.");
         }
 
-        private static string GenerateConfirmationToken()
+        public async Task<OperationResult> RequestPasswordResetAsync(string email)
+        {
+            email = email.Trim().ToLowerInvariant();
+
+            var result = OperationResult.Ok("We have send a reset link");
+
+            var user = await context.Users.FirstOrDefaultAsync(u => u.Email == email);
+            if (user is null)
+            {
+                return result;
+            }
+
+            var token = GenerateToken();
+
+            try
+            {
+            user.ResetPasswordToken = token;
+            user.ResetPasswordTokenCreatedAt = DateTime.UtcNow;
+
+            await context.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Request of reset password failed for {Email}", user.Email);
+                return OperationResult.Fail(ErrorKind.Unexpected, "Request of reset password failed, please try again later");
+            }
+
+            var link = linkGenerator.GetUriByPage(
+                httpContextAccessor.HttpContext!,
+                "/Account/ResetPassword",
+                handler: null,
+                values: new { token });
+
+            var message = new EmailMessage(
+                user.Email,
+                user.Name,
+                "Confirm your e-mail",
+                $"<p>Hello, {user.Name}</p>" +
+                $"<p><a href=\"{link}\">Reset your password</a></p>" +
+                "<p>The link is valid for 1 hour. If you did not ask for it, ignore this e-mail.</p>"
+                );
+
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    using var scope = scopeFactory.CreateScope();
+                    var sender = scope.ServiceProvider.GetRequiredService<IEmailSender>();
+                    await sender.SendAsync(message, CancellationToken.None);
+                }
+                catch (Exception ex)
+                {
+                    logger.LogError(ex, "Failed to send e-mail to {To}", message.To);
+                }
+            });
+
+            return result;
+        }
+
+        public async Task<OperationResult> ResetPasswordAsync(ResetPasswordRequest request)
+        {
+            var user = await context.Users.FirstOrDefaultAsync(u => u.ResetPasswordToken == request.Token);
+            if (user == null)
+            {
+                return OperationResult<UserResponse>.Fail(ErrorKind.InvalidToken, "This link has already been used, or it contains an error.");
+            }
+
+            try
+            {
+                user.PasswordHash = hasher.HashPassword(user, request.Password);
+                user.ResetPasswordToken = null;
+                user.ResetPasswordTokenCreatedAt = null;
+                await context.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Reset password failed for {Email}", user.Email);
+                return OperationResult.Fail(ErrorKind.Unexpected, "Reset password failed, please try again later");
+            }
+
+            return OperationResult.Ok("Password has been changed. You can sign in.");
+        }
+
+        private static string GenerateToken()
         {
             byte[] token = RandomNumberGenerator.GetBytes(32);
             return Base64Url.EncodeToString(token);

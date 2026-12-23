@@ -3,7 +3,7 @@
     public enum UserStatus
     {
         Unverified,
-        Acctive,
+        Active,
         Blocked
     }
 }

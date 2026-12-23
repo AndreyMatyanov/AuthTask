@@ -12,15 +12,6 @@ html {
   box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
 }
 
-html {
-  position: relative;
-  min-height: 100%;
-}
-
-body {
-  margin-bottom: 60px;
-}
-
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
   color: var(--bs-secondary-color);
   text-align: end;
@@ -28,4 +19,59 @@ body {
 
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
+}
+
+.auth-card{
+    width: 100%;
+}
+
+.auth-image {
+    background-image: url('/images/image_reg.jpg');
+    background-size: cover;
+    background-position: center;
+}
+
+.input-box{
+    cursor: text;
+}
+.input-box:has(.input-validation-error) {
+    border-color: #dc3545 !important;
+}
+
+.input-box:has(.input-validation-error) .form-label {
+    color: #dc3545;
+}
+
+.btn-toolbar .btn {
+    font-size: 14px;
+    font-weight: 500;
+    padding: 6px 14px;
+    background-color: #fff;
+}
+
+.btn-toolbar .btn-outline-secondary {
+    color: #212529;
+    border-color: #ced4da;
+}
+
+.btn-toolbar .btn-outline-secondary:not(:disabled):hover {
+    background-color: #f1f3f5;
+    color: #212529;
+}
+
+.btn-toolbar .btn:disabled {
+    color: #adb5bd;
+    background-color: #f8f9fa;
+    border-color: #e9ecef;
+    opacity: 1;
+    cursor: not-allowed;
+}
+
+.flash-wrap {
+    z-index: 1080;
+    pointer-events: none;
+}
+
+.flash-alert {
+    pointer-events: auto;
 }

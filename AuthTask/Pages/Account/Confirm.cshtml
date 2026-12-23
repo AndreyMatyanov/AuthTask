@@ -1,0 +1,28 @@
+﻿@page
+@using AuthTask.DTOs
+@model AuthTask.Pages.Account.ConfirmModel
+@{
+    ViewData["Title"] = "Email confirmation";
+
+    var result = Model.Result!;
+    var alertClass = result.Success
+    ? "alert-success"
+    : result.Error == ErrorKind.UserBlocked ? "alert-warning" : "alert-danger";
+    var heading = result.Success ? "E-mail confirmed" : "Confirmed failed";
+}
+
+<div class="container d-flex flew-grow-1 align-items-center justify-content-center py-5">
+    <div class="card border shawod-sm w-100" style="max-width: 400px;">
+        <div class="card-body p-4 p-md-5 text-center">
+            <h1 class="h4 mb-3">@heading</h1>
+
+            <div class="alert @alertClass mb-4" role="alert">
+                @result.Message
+            </div>
+
+            <a asp-page="/Account/Login" class="btn btn-outline-secondary">
+            Go to sign in
+            </a>
+        </div>
+    </div>
+</div>
